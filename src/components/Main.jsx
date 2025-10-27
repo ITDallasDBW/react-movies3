@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { faGear, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import Feature from "../pages/Feature";
+import Loading from "./Loading";
+import SortResults from "./SortResults";
+import SelectSort from "./SelectSort";
 
 //API CREDS
 const BASE_URL = `https://www.omdbapi.com/`;
@@ -11,9 +14,18 @@ const API_KEY = "c393ced6";
 
 const Main = () => {
   let navigate = useNavigate();
-  const [inputValue, setInputValue] = useState(" ");
-  const [resData, setResData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [inputValue, setInputValue] = useState(" ");
+  const [apiResp, setApiResp] = useState(() => {
+    //Initialize search results from LS on mount
+    const prevRes = sessionStorage.getItem("apiResp");
+    return prevRes ? JSON.parse(prevRes) : [];
+  });
+
+  //Save search results to LS whenever they change
+  useEffect(() => {
+    sessionStorage.setItem("apiResp", JSON.stringify(apiResp));
+  }, [apiResp]);
 
   //onTyping
   const handleInputChange = (event) => {
@@ -23,20 +35,18 @@ const Main = () => {
   //get input value, send (click or passed arg) to getData
   const handleSubmit = () => {
     console.log("Submitted value:", inputValue);
-    getData(inputValue);
-    //Perform actions with the input value
+    getData(inputValue); //Perform actions with the input value
   };
 
   async function getData(inputValue) {
-    setLoading(true);
+    setLoading(true); //Set loading state
     const { data } = await axios.get(
+      //Send input value to API
       `${BASE_URL}?s=${inputValue}&apikey=${API_KEY}`
     );
-    setResData(data.Search);
-    console.log(data.Search);
-    setLoading(false);
+    setApiResp(data.Search); //Store response in apiResp
+    setLoading(false); //Disable loading state
   }
-
 
   return (
     <div>
@@ -59,15 +69,13 @@ const Main = () => {
 
       <section id="main">
         <div className="container">
-          {loading ? (
-            <div className="spinner">
-              <FontAwesomeIcon icon={faGear} />
-            </div>
-          ) : null}
+          <Loading loading={loading} />
+
+          <SelectSort dataToSort={apiResp}/>
 
           <div className="row">
             <div className="results">
-              {resData.map((movie) => (
+              {apiResp.map((movie) => (
                 <div
                   className="movie"
                   key={movie.imdbID}

@@ -4,6 +4,7 @@ import titlePic from "../assets/wtmShowtime.3.png";
 
 const Header = () => {
   const resetHome = () => {
+    sessionStorage.removeItem('apiResp');
     window.location.reload();
   };
 

@@ -172,6 +172,13 @@ function sortChange(event) {
   }
   displayMovies(sortedMovies);
 }
+  // const sortOptions = [
+  //   { label: "Alpha A-Z", value: "A_Z" },
+  //   { label: "Alpha Z_A", value: "Z-A" },
+  //   { label: "Oldest First", value: "LOW_HIGH" },
+  //   { label: "Newest First", value: "HIGH_LOW" },
+  // ];
+
 
 
 // Did not use:

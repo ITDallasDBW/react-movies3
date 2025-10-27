@@ -12,7 +12,6 @@ const BASE_URL = `https://www.omdbapi.com/`;
 const API_KEY = "c393ced6";
 
 const Feature = () => {
-  // console.log(resMovie || "No resMovie for you");
   let navigate = useNavigate();
   const { id } = useParams([]);
   const [movieData, setMovieData] = useState([]);
@@ -33,11 +32,13 @@ const Feature = () => {
   return (
     <div>
       <Header />
+
       {loading ? (
         <div className="spinner">
           <FontAwesomeIcon icon={faGear} />
         </div>
       ) : null}
+      
       <section id="feature">
         <p>Blake {id}</p>
         <button onClick={() => navigate("/")}>← Back</button>
