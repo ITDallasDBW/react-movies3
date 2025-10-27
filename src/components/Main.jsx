@@ -5,8 +5,8 @@ import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import Feature from "../pages/Feature";
 import Loading from "./Loading";
-import SortResults from "./SortResults";
 import SelectSort from "./SelectSort";
+import ShowResults from "./ShowResults";
 
 //API CREDS
 const BASE_URL = `https://www.omdbapi.com/`;
@@ -21,6 +21,7 @@ const Main = () => {
     const prevRes = sessionStorage.getItem("apiResp");
     return prevRes ? JSON.parse(prevRes) : [];
   });
+  const [toDisplay, setToDisplay] = useState([]);
 
   //Save search results to LS whenever they change
   useEffect(() => {
@@ -48,6 +49,11 @@ const Main = () => {
     setLoading(false); //Disable loading state
   }
 
+  const handleSort = (sorted) => {
+    setToDisplay(sorted);
+    console.log(toDisplay);
+    console.log('Set to display')
+  };
   return (
     <div>
       <section className="search">
@@ -71,28 +77,35 @@ const Main = () => {
         <div className="container">
           <Loading loading={loading} />
 
-          <SelectSort dataToSort={apiResp}/>
+          <SelectSort dataToSort={apiResp} onSort={handleSort} />
+
 
           <div className="row">
             <div className="results">
-              {apiResp.map((movie) => (
-                <div
-                  className="movie"
-                  key={movie.imdbID}
-                  onClick={() => {
-                    navigate(movie.imdbID);
-                  }}
-                >
-                  <figure className="poster__wrapper">
-                    <img src={movie.Poster} alt="" className="poster" />
-                  </figure>
-                  <div className="movie__description">
-                    <div className="movie__title">{movie.Title}</div>
-                    <div className="movie__year">Released {movie.Year}</div>
-                    <div className="movie__imdb">IMDB: {movie.imdbID}</div>
-                  </div>
-                </div>
-              ))}
+
+              {toDisplay.length > 0 && (
+                <p>You have {toDisplay.length} items.</p>
+              )}
+              
+          {/* <ShowResults dataToDisplay={toDisplay} /> */}
+              {toDisplay.map((movie) => (
+            <div
+              className="movie"
+              key={movie.imdbID}
+              onClick={() => {
+                navigate(movie.imdbID);
+              }}
+            >
+              <figure className="poster__wrapper">
+                <img src={movie.Poster} alt="" className="poster" />
+              </figure>
+              <div className="movie__description">
+                <div className="movie__title">{movie.Title}</div>
+                <div className="movie__year">Released {movie.Year}</div>
+                <div className="movie__imdb">IMDB: {movie.imdbID}</div>
+              </div>
+            </div>
+          ))}
             </div>
           </div>
         </div>
